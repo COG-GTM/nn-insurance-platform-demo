@@ -1,6 +1,6 @@
 """
 Database layer — direct SQL queries with string formatting.
-No ORM, no parameterized queries, no connection pooling.
+No ORM, almost no parameterized queries, no connection pooling.
 
 SECURITY: Multiple SQL injection vulnerabilities (SonarQube Critical findings)
 """
