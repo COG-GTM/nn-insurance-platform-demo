@@ -150,6 +150,15 @@ class Database:
         cursor.execute(query)
         return cursor.fetchall()
 
+    def count_claims_processed_on(self, status, day):
+        """Count claims in a status whose processed_at falls on day (YYYY-MM-DD)."""
+        cursor = self.connection.cursor()
+        cursor.execute(
+            "SELECT COUNT(*) FROM claims WHERE status = ? AND substr(processed_at, 1, 10) = ?",
+            (status, day),
+        )
+        return cursor.fetchone()[0]
+
     def get_claim_with_customer(self, claim_id):
         """Get claim with customer details — complex JOIN in application code."""
         cursor = self.connection.cursor()

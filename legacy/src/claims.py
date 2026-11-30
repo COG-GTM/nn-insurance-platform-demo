@@ -207,15 +207,14 @@ class ClaimsProcessor:
         """
         pending = self.db.get_claims_by_status("submitted")
         flagged = self.db.get_claims_by_status("flagged")
-        approved_today = [
-            c for c in self.db.get_claims_by_status("approved")
-            if c["processed_at"] and c["processed_at"][:10] == datetime.now().strftime("%Y-%m-%d")
-        ]
+        approved_today = self.db.count_claims_processed_on(
+            "approved", datetime.now().strftime("%Y-%m-%d")
+        )
 
         return {
             "pending_count": len(pending),
             "flagged_count": len(flagged),
-            "approved_today": len(approved_today),
+            "approved_today": approved_today,
             "total_pending_amount": sum(c["amount_claimed"] for c in pending),
             "claims_list": pending[:50],  # Just grab first 50, no pagination
         }

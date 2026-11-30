@@ -94,3 +94,26 @@ class TestClaimProcessing:
     # - test_unauthorized_user_cannot_approve
     # - test_payment_initiated_after_approval
     # - test_notification_sent_on_decision
+
+
+class TestDashboard:
+    def test_approved_today_counts_only_approved_claims_processed_today(self, processor, db):
+        from datetime import datetime, timedelta
+
+        today = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        yesterday = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S")
+        rows = [
+            ("C-1", "approved", today),
+            ("C-2", "approved", today),
+            ("C-3", "approved", yesterday),
+            ("C-4", "approved", None),
+            ("C-5", "rejected", today),
+        ]
+        db.connection.executemany(
+            "INSERT INTO claims (customer_id, policy_id, claim_number, amount_claimed, status, processed_at)"
+            " VALUES (1, 1, ?, 100, ?, ?)",
+            rows,
+        )
+        db.connection.commit()
+
+        assert processor.get_dashboard_data("tester")["approved_today"] == 2
